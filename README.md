@@ -56,6 +56,12 @@ Each skill links to its runbook (`SKILL.md`) and to a field story under [`docs/`
 | **[`expert-judgment-distillation`](./skills/expert-judgment-distillation/SKILL.md)** | Turns domain expert judgment into datasets, eval loops, failure taxonomies, repair sets, rubric models, and case studies. | [Origin & limits](./docs/expert-judgment-distillation.md) |
 | **[`sarvam-meeting-minutes`](./skills/sarvam-meeting-minutes/SKILL.md)** | Transcribes Indian-language and code-mixed meetings with Sarvam AI (diarized) and drafts evidence-backed minutes. | [Origin & limits](./docs/sarvam-meeting-minutes.md) |
 
+### Tax & Compliance
+
+| Skill | What It Does | Field Story |
+|---|---|---|
+| **[`india-itr-prep`](./skills/india-itr-prep/SKILL.md)** | Reconciles Form 26AS, AIS/TIS, bank statements and the payer's ledger for 44ADA professionals in India, checks last year's return, and produces a computation of income per person before filing. Not a CA: verify before filing. | [Origin, limits & disclaimer](./docs/india-itr-prep.md) |
+
 ### Repo & Fork Maintenance
 
 | Skill | What It Does | Field Story |
