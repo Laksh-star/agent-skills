@@ -18,7 +18,7 @@
 
 ## Origin
 
-Built while preparing two belated AY 2026-27 returns for one household: two professionals paid by the same client, with 10% TDS that the client reported months late. The late TDS statement meant AIS did not show the credit that Form 26AS did, the client's ledger booked a prior-year fee in the current year, and one person's 26AS showed a month more than expected. Working through those, and comparing against the previous year's filed returns, produced this checklist.
+Built while preparing two belated AY 2026-27 returns for 44ADA professionals: a late TDS statement meant AIS did not show a credit that Form 26AS did, one ledger carried a prior-year fee into the current year, and one 26AS showed a month more than expected. Working through those, and comparing against the previous year's filed returns, produced this checklist.
 
 ## What It Does
 
@@ -30,7 +30,7 @@ Built while preparing two belated AY 2026-27 returns for one household: two prof
 
 ## What Was Tested
 
-A real AY 2026-27 case for two individuals (one ITR-4, one ITR-3, both 44ADA under the new regime): Form 26AS, AIS and TIS (PDF and JSON), the payer's ledgers, filtered bank statements, 31 March balance summaries, and the prior year's filed return JSON and section 143(1) intimation. Both computations reconciled to the rupee against 26AS, the ledgers and the bank credits. Portal filing and e-verification are left to the users.
+A real AY 2026-27 case: Form 26AS, AIS and TIS (PDF and JSON), the payer's ledgers, filtered bank statements, 31 March balance summaries, and the prior year's filed return JSON and section 143(1) intimation. Both computations reconciled to the rupee against 26AS, the ledgers and the bank credits. Portal filing and e-verification are left to the users.
 
 ## Known Limits
 
@@ -43,7 +43,7 @@ A real AY 2026-27 case for two individuals (one ITR-4, one ITR-3, both 44ADA und
 ## Status
 
 - **Last verified:** 2026-12-13
-- **Verified against:** AY 2026-27 documents for two individuals (ITR-3 and ITR-4, section 44ADA, new regime)
+- **Verified against:** AY 2026-27 documents (section 44ADA, new regime)
 - **Hosts:** agent-agnostic
 
 ## Use This Skill
