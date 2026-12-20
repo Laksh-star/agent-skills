@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<!--
+  Composition template for render_scenes.py.
+  Contract: events() lists scenes; render(t) draws the exact state at time t.
+  Nothing moves on its own: no CSS transitions, no requestAnimationFrame.
+
+  Scenes:  s1 cold open (a real app still + cursor click + caption)
+           s2 trace     (system map, travelling packet with real JSON, timeline strip)
+           s3 close     (calm architecture + address)
+  Replace PALETTE/FONTS with the app's own, put replay stills in ./frames/,
+  and replace every value in DATA with numbers from real responses.
+-->
+<style>
+  :root { --paper:#FAF7F2; --ink:#1C1917; --muted:#78716C; --accent:#B45309;
+          --ok:#15803D; --line:#D6CFC4; --card:#FFFFFF; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html,body { width:100%; height:100%; background:var(--paper); overflow:hidden;
+              font-family: Inter, system-ui, sans-serif; color:var(--ink); }
+  #stage { position:absolute; inset:0; }
+  .scene { position:absolute; inset:0; opacity:0; }
+  .mono { font-family: "JetBrains Mono", ui-monospace, monospace; }
+  /* s1 */
+  #appshot { position:absolute; left:50%; top:47%; width:1440px; height:810px;
+             transform:translate(-50%,-50%); border-radius:18px; overflow:hidden;
+             box-shadow:0 24px 70px rgba(28,25,23,.18); background:var(--card); }
+  #appshot img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:1; }
+  #appshot .ph { position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+                 color:var(--muted); font-size:28px; border:3px dashed var(--line); }
+  #cursor { position:absolute; width:34px; height:34px; z-index:5; }
+  #ring { position:absolute; border:4px solid var(--accent); border-radius:50%; z-index:4; }
+  /* captions */
+  .cap { position:absolute; left:80px; bottom:70px; display:flex; gap:18px; align-items:center;
+         background:rgba(28,25,23,.94); color:var(--paper); padding:18px 28px; border-radius:16px; z-index:6; }
+  .cap .n { background:#F59E0B; color:var(--ink); font-weight:700; border-radius:9px; padding:5px 11px; font-size:20px; }
+  .cap .t { font-size:34px; font-weight:600; }
+  /* s2 */
+  .box { position:absolute; width:300px; height:150px; border:2px solid var(--line); border-radius:18px;
+         background:var(--card); padding:20px 22px; }
+  .box h3 { font-size:26px; margin-bottom:8px; }
+  .box p { font-size:17px; color:var(--muted); line-height:1.35; }
+  .box.lit { border-color:var(--accent); box-shadow:0 0 0 6px rgba(180,83,9,.12); }
+  svg#wires { position:absolute; inset:0; }
+  #packet { position:absolute; width:22px; height:22px; border-radius:50%; background:var(--accent);
+            box-shadow:0 0 22px 8px rgba(245,158,11,.55); z-index:3; }
+  #payload { position:absolute; font-size:17px; background:var(--ink); color:#FDE68A; padding:10px 14px;
+             border-radius:10px; white-space:pre; z-index:3; }
+  #strip { position:absolute; left:80px; right:80px; bottom:40px; height:70px; border-top:2px solid var(--line); }
+  .bar { position:absolute; height:18px; top:30px; border-radius:4px; background:var(--accent); }
+  .barlbl { position:absolute; top:4px; font-size:15px; color:var(--muted); }
+  /* s3 */
+  #closeTitle { position:absolute; width:100%; top:40%; text-align:center; font-size:64px; font-weight:700; }
+  #closeSub { position:absolute; width:100%; top:54%; text-align:center; font-size:30px; color:var(--muted); }
+</style>
+</head>
+<body>
+<div id="stage">
+  <!-- s1: cold open -->
+  <div class="scene" id="s1">
+    <div id="appshot">
+      <img id="shot" src="frames/hero.jpg" onerror="this.remove()">
+      <div class="ph">Replay still goes here: frames/hero.jpg</div>
+    </div>
+    <div id="ring"></div>
+    <svg id="cursor" viewBox="0 0 24 24"><path d="M3 2 L3 19 L7.6 14.8 L10.6 21.6 L13.6 20.3 L10.7 13.6 L17 13.4 Z"
+         fill="#fff" stroke="#1C1917" stroke-width="1.6" stroke-linejoin="round"/></svg>
+    <div class="cap" id="cap1"><span class="n">00</span><span class="t">One click. Four hops. Here's the trip.</span></div>
+  </div>
+
+  <!-- s2: trace -->
+  <div class="scene" id="s2">
+    <svg id="wires" width="1920" height="1080"></svg>
+    <div id="boxes"></div>
+    <div id="packet"></div>
+    <div id="payload" class="mono"></div>
+    <div id="strip"></div>
+    <div class="cap" id="cap2" style="bottom:140px"><span class="n">01</span><span class="t"></span></div>
+  </div>
+
+  <!-- s3: close -->
+  <div class="scene" id="s3">
+    <div id="closeTitle">The model writes. The verifier decides.</div>
+    <div id="closeSub" class="mono">app.example.com</div>
+  </div>
+</div>
+
+<script>
+// ---------- DATA: replace with real values from the capture ----------
+const DATA = {
+  boxes: [
+    { id:'browser', x:110,  y:400, h:'Your browser',   p:'fetch() from the page' },
+    { id:'edge',    x:560,  y:400, h:'Edge (region)',  p:'from the response header' },
+    { id:'fn',      x:1010, y:400, h:'API function',   p:'framework · N routes' },
+    { id:'db',      x:1460, y:400, h:'Index',          p:'search method (confirmed?)' },
+  ],
+  hops: [ // [from, to, startSec, endSec, payload shown while travelling, caption]
+    ['browser','edge', 0.6, 2.0, 'POST /api/example\n{"query": "real input"}', 'The request leaves your browser'],
+    ['edge','fn',      2.0, 3.2, '', 'Edge forwards it to the function'],
+    ['fn','db',        3.2, 4.4, '', 'Lookup in the index'],
+    ['db','fn',        4.8, 5.8, '{"verdict": "...", "elapsed_ms": 0}', 'Real response fields come back'],
+    ['fn','browser',   5.8, 7.4, '', 'The app renders the result'],
+  ],
+  timeline: [ ['POST /api/example', 0.6, 7.4, 228] ],   // label, start, end, real ms
+};
+const SCENES = [['s1', 4.0], ['s2', 9.0], ['s3', 4.0]];
+
+// ---------- helpers ----------
+const clamp = (x,a=0,b=1) => Math.max(a, Math.min(b, x));
+const ease = x => { x = clamp(x); return x*x*(3-2*x); };
+const prog = (t,a,b) => ease((t-a)/(b-a));
+const lerp = (a,b,k) => a + (b-a)*k;
+const STARTS = {}; { let acc = 0; for (const [id,d] of SCENES) { STARTS[id] = acc; acc += d; } }
+function events() { return { scenes: SCENES, starts: STARTS }; }
+const $ = id => document.getElementById(id);
+const center = b => [b.x + 150, b.y + 75];
+const boxById = Object.fromEntries(DATA.boxes.map(b => [b.id, b]));
+
+// build static layers once
+$('boxes').innerHTML = DATA.boxes.map(b =>
+  `<div class="box" id="b_${b.id}" style="left:${b.x}px;top:${b.y}px"><h3>${b.h}</h3><p>${b.p}</p></div>`).join('');
+$('wires').innerHTML = DATA.boxes.slice(1).map((b,i) => {
+  const [x1,y1] = center(DATA.boxes[i]), [x2,y2] = center(b);
+  return `<line x1="${x1+150}" y1="${y1}" x2="${x2-150}" y2="${y2}" stroke="#D6CFC4" stroke-width="3" stroke-dasharray="8 8"/>`;
+}).join('');
+$('strip').innerHTML = DATA.timeline.map((r,i) =>
+  `<div class="barlbl mono" id="tl${i}l"></div><div class="bar" id="tl${i}"></div>`).join('');
+
+function sceneOpacity(id, t) {
+  const a = STARTS[id], d = SCENES.find(s => s[0] === id)[1];
+  return clamp(Math.min((t - a) / 0.5, (a + d - t) / 0.5));
+}
+
+// ---------- render(t): the only thing that moves anything ----------
+function render(t) {
+  for (const [id] of SCENES) $(id).style.opacity = sceneOpacity(id, t);
+
+  // s1: cursor glides to the button, clicks, ring expands, caption rises
+  const u1 = t - STARTS.s1;
+  const tx = 1180, ty = 640;                       // where the real button sits in the still
+  const k = prog(u1, 0.3, 1.6);
+  $('cursor').style.left = lerp(1500, tx, k) + 'px';
+  $('cursor').style.top  = lerp(900,  ty, k) + 'px';
+  const r = clamp((u1 - 1.7) / 0.5), s = 12 + 70 * r;
+  Object.assign($('ring').style, { width:s+'px', height:s+'px', left:(tx+4-s/2)+'px', top:(ty+4-s/2)+'px',
+                                   opacity: r <= 0 || r >= 1 ? 0 : (1 - r) });
+  const c1 = prog(u1, 2.0, 2.5);
+  $('cap1').style.opacity = c1; $('cap1').style.transform = `translateY(${(1-c1)*20}px)`;
+  $('appshot').style.transform = `translate(-50%,-50%) scale(${1 + 0.06 * prog(u1, 2.3, 4.0)})`;
+
+  // s2: packet hops along the map; boxes light; payload rides along; strip fills
+  const u2 = t - STARTS.s2;
+  let hop = DATA.hops.find(h => u2 >= h[2] && u2 < h[3]) || null;
+  DATA.boxes.forEach(b => $('b_' + b.id).classList.toggle('lit', !!hop && (hop[0] === b.id || hop[1] === b.id)));
+  if (hop) {
+    const [a, b] = [center(boxById[hop[0]]), center(boxById[hop[1]])];
+    const q = prog(u2, hop[2], hop[3]);
+    const x = lerp(a[0], b[0], q), y = lerp(a[1], b[1], q) - 110;
+    const pulse = 1 + 0.15 * Math.sin(t * 9);
+    Object.assign($('packet').style, { left:(x-11)+'px', top:(y-11)+'px', opacity:1, transform:`scale(${pulse})` });
+    $('payload').textContent = hop[4];
+    Object.assign($('payload').style, { left:(x-120)+'px', top:(y-130)+'px', opacity: hop[4] ? 1 : 0 });
+    $('cap2').querySelector('.t').textContent = hop[5];
+  } else {
+    $('packet').style.opacity = 0; $('payload').style.opacity = 0;
+  }
+  $('cap2').style.opacity = hop ? 1 : 0;
+  const W = 1920 - 160, span = 9.0;
+  DATA.timeline.forEach((row, i) => {
+    const [label, a, b, ms] = row, f = clamp((u2 - a) / (b - a));
+    Object.assign($('tl' + i).style, { left:(a/span*W)+'px', width:((b-a)/span*W*f)+'px' });
+    $('tl' + i + 'l').style.left = (a/span*W) + 'px';
+    $('tl' + i + 'l').textContent = label + (f >= 1 ? `  ·  ${ms} ms` : '');
+  });
+
+  // s3: title rises
+  const u3 = t - STARTS.s3, c3 = prog(u3, 0.2, 1.0);
+  $('closeTitle').style.transform = `translateY(${(1-c3)*24}px)`;
+  $('closeTitle').style.opacity = c3; $('closeSub').style.opacity = prog(u3, 0.8, 1.5);
+}
+render(0);
+</script>
+</body>
+</html>

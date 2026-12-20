@@ -1,0 +1,4 @@
+interface:
+  display_name: "App Promo + Under-the-Hood Video"
+  short_description: "Promo and backend-explainer films from a live web app's real screens."
+  default_prompt: "Use this skill to make a promo video and an under-the-hood video for my web app at <URL>. Send the concept first."
