@@ -44,6 +44,7 @@ Each skill links to its runbook (`SKILL.md`) and to a field story under [`docs/`
 | Skill | What It Does | Field Story |
 |---|---|---|
 | **[`hyperagent-orchestrator`](./skills/hyperagent-orchestrator/SKILL.md)** | Drives Hyperagent agents over its hosted MCP server: dispatch, sequential chains, parallel fan-out, human-in-the-loop refinement, and a fleet dashboard. | [Origin & limits](./docs/hyperagent-orchestrator.md) |
+| **[`model-router`](./skills/model-router/SKILL.md)** | Pre-flight model and execution-mode advisor across Antigravity, Claude Code, and Codex: matches task shape and live host catalogs to the right tier, orchestrator, or subagent split. | [Origin & limits](./docs/model-router.md) |
 | **[`copilotkit-workflow-ui-builder`](./skills/copilotkit-workflow-ui-builder/SKILL.md)** | Wraps an existing workflow or backend in a CopilotKit UI that reads and operates real app state, with visible approval gates. | [Origin & limits](./docs/copilotkit-workflow-ui-builder.md) |
 | **[`content-os-manager`](./skills/content-os-manager/SKILL.md)** | Sets up a markdown Content OS for ideas, drafts, feedback, published posts, and themes, run through a few narrowly scoped agent threads. | [Origin & limits](./docs/content-os-manager.md) |
 

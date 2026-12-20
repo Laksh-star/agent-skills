@@ -1,0 +1,264 @@
+{
+  "schema_version": 1,
+  "last_updated": "2026-12-20",
+  "stale_after_days": 30,
+  "tiers": {
+    "T1_FAST": {
+      "label": "Fast / Utility",
+      "description": "Quick Q&A, environment/MCP troubleshooting, small localized edits, boilerplate, unit tests, and high-volume subagent tasks (<20 tool calls)."
+    },
+    "T2_BALANCED": {
+      "label": "Balanced Workhorse",
+      "description": "Everyday feature coding, targeted debugging, 1-10 file edits, interactive pair programming, and technical research."
+    },
+    "T3_DEEP": {
+      "label": "Deep Frontier Reasoning",
+      "description": "System architecture, security/codebase audits, elusive root-cause bugs, strategic repo reviews, complex math, and high-craft technical or editorial writing."
+    },
+    "T4_ORCHESTRATOR": {
+      "label": "Dynamic Orchestrator",
+      "description": "Long-horizon multi-file builds, migrations, large refactors, and iterative plan-edit-build-test-fix loops (30+ tool calls) where an automatic planner/executor split saves quota and wall-clock time."
+    },
+    "T5_PARALLEL": {
+      "label": "Parallel Swarm / Specialized Subagents",
+      "description": "Independent concurrent workstreams, browser UI automation, or sharded multi-module audits where parallel agents outperform a single thread."
+    }
+  },
+  "hosts": {
+    "antigravity": {
+      "display_name": "Google Antigravity",
+      "switch_instruction": "Select the recommended model from the Model dropdown in the chat composer (or switch inside a swarm via the swarm model action).",
+      "supports_orchestrator": true,
+      "supports_subagents": true,
+      "refresh_sources": [
+        "https://antigravity.google/docs/changelog.md",
+        "https://antigravity.google/llms.txt"
+      ],
+      "models": [
+        {
+          "id": "orchestrator-gemini-4-neon",
+          "display_name": "Orchestrator (Gemini 4 Neon Extra High)",
+          "aliases": ["orchestrator", "orchestrator (neon)", "orchestrator neon"],
+          "tier": "T4_ORCHESTRATOR",
+          "thinking_levels": ["extra_high"],
+          "status": "active",
+          "best_for": ["multi-file builds", "migrations", "large refactors", "build-test-fix loops"],
+          "avoid_for": ["short Q&A", "editorial writing", "pure math synthesis"]
+        },
+        {
+          "id": "gemini-4-hydrogen",
+          "display_name": "Gemini 4 Hydrogen",
+          "aliases": ["hydrogen", "gemini 4 hydrogen (medium)"],
+          "tier": "T1_FAST",
+          "thinking_levels": ["low", "medium"],
+          "status": "active",
+          "best_for": ["quick Q&A", "setup and MCP fixes", "small UI tweaks", "boilerplate", "unit tests"],
+          "avoid_for": ["complex architecture", "elusive multi-service bugs"]
+        },
+        {
+          "id": "gemini-4-neon",
+          "display_name": "Gemini 4 Neon",
+          "aliases": ["neon", "gemini 4 neon (low)", "gemini 4 neon (medium)", "gemini 4 neon (high)", "gemini 4 neon (extra high)"],
+          "tier": "T2_BALANCED",
+          "secondary_tiers": ["T3_DEEP"],
+          "thinking_levels": ["low", "medium", "high", "extra_high"],
+          "status": "active",
+          "best_for": ["daily coding", "targeted debugging", "1-10 file edits", "STEM research", "analytical writing"],
+          "avoid_for": ["100+ tool-call build loops where Orchestrator saves quota"]
+        },
+        {
+          "id": "gemini-4-carbon",
+          "display_name": "Gemini 4 Carbon",
+          "aliases": ["carbon", "gemini 4 carbon (medium)", "gemini 4 carbon (high)"],
+          "tier": "T3_DEEP",
+          "thinking_levels": ["medium", "high"],
+          "status": "active",
+          "best_for": ["deep system architecture", "codebase/security audits", "hardest long-horizon bugs"],
+          "avoid_for": ["routine edits", "quick diagnostics", "boilerplate"]
+        },
+        {
+          "id": "claude-opus-5-5",
+          "display_name": "Claude Opus 5.5",
+          "aliases": ["opus 5.5", "claude opus 5.5 (medium)", "claude opus 5.5 (high)"],
+          "tier": "T3_DEEP",
+          "thinking_levels": ["medium", "high"],
+          "status": "active",
+          "best_for": ["strategic repo reviews", "nuanced refactoring", "architectural judgment", "high-craft technical writing"],
+          "avoid_for": ["high-volume mechanical edits", "trivial CLI troubleshooting"]
+        },
+        {
+          "id": "claude-sonnet-5-5",
+          "display_name": "Claude Sonnet 5.5",
+          "aliases": ["sonnet 5.5", "claude sonnet 5.5 (medium)"],
+          "tier": "T2_BALANCED",
+          "thinking_levels": ["medium"],
+          "status": "active",
+          "best_for": ["interactive pair programming", "frontend/UI polish", "long-form articles and docs"],
+          "avoid_for": ["100+ tool-call build loops where Orchestrator is faster"]
+        },
+        {
+          "id": "gemini-4-argon",
+          "display_name": "Gemini 4 Argon",
+          "aliases": ["argon", "gemini 4 argon (medium)"],
+          "tier": "T2_BALANCED",
+          "thinking_levels": ["medium"],
+          "status": "leaving_soon",
+          "replacement": "gemini-4-neon"
+        },
+        {
+          "id": "gemini-3-8-flash",
+          "display_name": "Gemini 3.8 Flash",
+          "aliases": ["3.8 flash", "gemini 3.8 flash (medium)"],
+          "tier": "T1_FAST",
+          "thinking_levels": ["medium"],
+          "status": "leaving_soon",
+          "replacement": "gemini-4-hydrogen"
+        },
+        {
+          "id": "gpt-oss-120b",
+          "display_name": "GPT-OSS 120B",
+          "aliases": ["gpt-oss-120b (medium)"],
+          "tier": "T1_FAST",
+          "thinking_levels": ["medium"],
+          "status": "deprecated",
+          "replacement": "gemini-4-hydrogen"
+        }
+      ],
+      "subagent_defaults": {
+        "browser": "fast (flash)",
+        "research": "balanced or inherit",
+        "sharded_edits": "fast/balanced workers in isolated workspaces"
+      }
+    },
+    "claude-code": {
+      "display_name": "Claude Code",
+      "switch_instruction": "Run `/model <model-id>` in-session, launch with `claude --model <model-id>`, or update your user settings file.",
+      "supports_orchestrator": false,
+      "orchestrator_pattern": "Plan with Opus in Plan Mode, then switch to Sonnet (or delegate repetitive edits to Haiku/Sonnet subagents) for execution.",
+      "supports_subagents": true,
+      "refresh_sources": [
+        "https://docs.anthropic.com/en/docs/claude-code/model-config"
+      ],
+      "models": [
+        {
+          "id": "claude-haiku-5-5",
+          "display_name": "Claude Haiku 5.5",
+          "aliases": ["haiku", "haiku 5.5"],
+          "tier": "T1_FAST",
+          "thinking_levels": ["low", "medium"],
+          "status": "active",
+          "best_for": ["quick Q&A", "formatting", "lightweight subagents", "fast log triage"],
+          "avoid_for": ["multi-file architecture", "deep debugging"]
+        },
+        {
+          "id": "claude-sonnet-5-5",
+          "display_name": "Claude Sonnet 5.5",
+          "aliases": ["sonnet", "sonnet 5.5"],
+          "tier": "T2_BALANCED",
+          "secondary_tiers": ["T4_ORCHESTRATOR"],
+          "thinking_levels": ["low", "medium", "high"],
+          "status": "active",
+          "best_for": ["default daily coding", "multi-file implementation", "test suites", "writing"],
+          "avoid_for": ["trivial one-line lookups where Haiku is instant"]
+        },
+        {
+          "id": "claude-opus-5-5",
+          "display_name": "Claude Opus 5.5",
+          "aliases": ["opus", "opus 5.5"],
+          "tier": "T3_DEEP",
+          "thinking_levels": ["medium", "high"],
+          "status": "active",
+          "best_for": ["architecture planning", "complex legacy refactors", "hardest bugs", "strategic reviews"],
+          "avoid_for": ["routine edits and test runs after a plan is locked"]
+        }
+      ],
+      "subagent_defaults": {
+        "search_and_triage": "claude-haiku-5-5",
+        "implementation": "claude-sonnet-5-5",
+        "architecture_review": "claude-opus-5-5"
+      }
+    },
+    "codex": {
+      "display_name": "OpenAI Codex CLI",
+      "switch_instruction": "Run `/model <model-id>` inside an active Codex session or update your local Codex configuration file.",
+      "supports_orchestrator": false,
+      "orchestrator_pattern": "Use a high-reasoning model (GPT-6.2 Sol) to draft the plan, then switch to GPT-6.2 Astra or lower reasoning effort for repetitive build/test loops.",
+      "supports_subagents": true,
+      "refresh_sources": [
+        "https://developers.openai.com/codex/models"
+      ],
+      "models": [
+        {
+          "id": "gpt-6-luna",
+          "display_name": "GPT-6 Luna",
+          "aliases": ["luna", "gpt-6 luna"],
+          "tier": "T1_FAST",
+          "thinking_levels": ["low", "medium"],
+          "status": "active",
+          "best_for": ["quick Q&A", "fast CLI troubleshooting", "small edits", "boilerplate"],
+          "avoid_for": ["deep multi-file system design"]
+        },
+        {
+          "id": "gpt-6.2-astra",
+          "display_name": "GPT-6.2 Astra",
+          "aliases": ["astra", "gpt-6.2 astra"],
+          "tier": "T2_BALANCED",
+          "secondary_tiers": ["T4_ORCHESTRATOR"],
+          "thinking_levels": ["low", "medium", "high"],
+          "status": "active",
+          "best_for": ["daily coding", "test-driven debugging", "multi-file edits", "CI fixes"],
+          "avoid_for": ["trivial one-off shell lookups"]
+        },
+        {
+          "id": "gpt-6.2-sol",
+          "display_name": "GPT-6.2 Sol",
+          "aliases": ["sol", "gpt-6.2 sol"],
+          "tier": "T3_DEEP",
+          "thinking_levels": ["medium", "high"],
+          "status": "active",
+          "best_for": ["deep architectural design", "hard bug root-cause analysis", "security and code reviews"],
+          "avoid_for": ["repetitive mechanical edits once the plan is clear"]
+        }
+      ],
+      "subagent_defaults": {
+        "triage": "gpt-6-luna",
+        "implementation": "gpt-6.2-astra",
+        "review": "gpt-6.2-sol"
+      }
+    },
+    "generic": {
+      "display_name": "Generic Coding Agent",
+      "switch_instruction": "Switch to a model matching the recommended capability tier in your agent's model picker or CLI flags.",
+      "supports_orchestrator": false,
+      "orchestrator_pattern": "Plan with your Deep Frontier model, then execute repetitive file edits and build/test loops with your Balanced or Fast model.",
+      "supports_subagents": true,
+      "refresh_sources": [],
+      "models": [
+        {
+          "id": "fast-tier",
+          "display_name": "Fast / Utility Tier Model",
+          "aliases": ["fast", "flash", "mini", "haiku", "hydrogen"],
+          "tier": "T1_FAST",
+          "thinking_levels": ["low", "medium"],
+          "status": "active"
+        },
+        {
+          "id": "balanced-tier",
+          "display_name": "Balanced Workhorse Tier Model",
+          "aliases": ["balanced", "sonnet", "neon", "astra"],
+          "tier": "T2_BALANCED",
+          "thinking_levels": ["medium", "high"],
+          "status": "active"
+        },
+        {
+          "id": "deep-tier",
+          "display_name": "Deep Frontier Reasoning Model",
+          "aliases": ["deep", "opus", "carbon", "sol", "pro"],
+          "tier": "T3_DEEP",
+          "thinking_levels": ["high"],
+          "status": "active"
+        }
+      ]
+    }
+  }
+}
