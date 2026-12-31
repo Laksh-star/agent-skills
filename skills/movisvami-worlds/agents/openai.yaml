@@ -1,0 +1,5 @@
+interface:
+  display_name: Movisvami Worlds
+  short_description: Build first-person 3D worlds with spatial sound
+  default_prompt: Use $movisvami-worlds to make a playable first-person world from
+    my idea. Build one memorable encounter, then test the movement and sound.
